@@ -40,7 +40,9 @@ public class EndWorldGenerator implements IWorldGenerator {
 											world.setBlock(blockX, blockY, blockZ, ModBlocks.enderFlower);
 						}
 
-			if (GanysEnd.enableEndiumGen)
+			// enableEndiumGen used to be enough, but the generator writes ModBlocks.rawEndium, which is not
+			// registered when the endium content is disabled (block id 0 in the chunk).
+			if (GanysEnd.enableEndium && GanysEnd.enableEndiumGen)
 				for (int i = 0; i < 15; i++)
 					if (TerrainGen.generateOre(world, rand, endiumGenerator, chunkX, chunkZ, GenerateMinable.EventType.CUSTOM))
 						endiumGenerator.generate(world, rand, chunkX * 16 + rand.nextInt(16), 20 + rand.nextInt(100), chunkZ * 16 + rand.nextInt(16));

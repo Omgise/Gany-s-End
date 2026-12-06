@@ -83,10 +83,16 @@ public class TileEntityEnderFurnace extends GanysInventory implements ISidedInve
 	}
 
 	private void smelt() {
+		ItemStack result = EnderFurnaceRegistry.INSTANCE.getOuput(getRecipeInput());
+		// canSmelt() ran earlier in the same tick, but the registry can change at runtime (IMC) and a
+		// recipe that disappeared would otherwise NPE here while the furnace keeps ticking.
+		if (result == null)
+			return;
+
 		if (inventory[5] == null)
-			inventory[5] = EnderFurnaceRegistry.INSTANCE.getOuput(getRecipeInput());
+			inventory[5] = result;
 		else
-			inventory[5].stackSize += EnderFurnaceRegistry.INSTANCE.getOuput(getRecipeInput()).stackSize;
+			inventory[5].stackSize += result.stackSize;
 		for (int i = 1; i <= 4; i++)
 			if (inventory[i] != null && --inventory[i].stackSize <= 0)
 				inventory[i] = null;
@@ -120,6 +126,10 @@ public class TileEntityEnderFurnace extends GanysInventory implements ISidedInve
 	public void markDirty() {
 		super.markDirty();
 		update = true;
+		// Inventory reads call markDirty() from GanysInventory, which can happen before the tile entity
+		// has a world (a freshly built tile entity, or a GUI packet arriving after the block is gone).
+		if (worldObj == null)
+			return;
 		worldObj.addBlockEvent(xCoord, yCoord, zCoord, getBlockType(), 1, lightLevel);
 		worldObj.func_147479_m(xCoord, yCoord, zCoord);
 	}

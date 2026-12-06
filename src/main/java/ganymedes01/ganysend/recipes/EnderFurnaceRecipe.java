@@ -29,9 +29,11 @@ public class EnderFurnaceRecipe {
 
 		List<Object> list = new ArrayList<Object>();
 		for (Object obj : input) {
-			Object valid = getValidObject(obj);
-			if (obj != null)
-				list.add(valid);
+			// getValidObject(null) used to throw (it calls obj.getClass() in its error message) before the
+			// null check below could skip the entry; IMC recipes are allowed to omit an ingredient.
+			if (obj == null)
+				continue;
+			list.add(getValidObject(obj));
 		}
 
 		inputs = list.toArray();

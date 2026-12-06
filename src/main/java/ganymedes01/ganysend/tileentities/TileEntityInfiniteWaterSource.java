@@ -43,7 +43,7 @@ public class TileEntityInfiniteWaterSource extends TileEntity implements IFluidH
 			this.fluid = fluid.copy();
 			this.fluid.amount = FluidContainerRegistry.BUCKET_VOLUME;
 		}
-		if (!worldObj.isRemote)
+		if (worldObj != null && !worldObj.isRemote)
 			sendPacket();
 	}
 
@@ -97,7 +97,11 @@ public class TileEntityInfiniteWaterSource extends TileEntity implements IFluidH
 
 	@Override
 	public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain) {
-		return resource != null && resource.isFluidEqual(fluid) ? drain(from, resource.amount, doDrain) : null;
+		// fluid is null after the creative source was emptied with an empty container, and
+		// FluidStack#isFluidEqual does not accept a null argument.
+		if (fluid == null || resource == null)
+			return null;
+		return resource.isFluidEqual(fluid) ? drain(from, resource.amount, doDrain) : null;
 	}
 
 	@Override
@@ -115,7 +119,7 @@ public class TileEntityInfiniteWaterSource extends TileEntity implements IFluidH
 
 	@Override
 	public boolean canDrain(ForgeDirection from, Fluid fluid) {
-		return true;
+		return this.fluid != null && (fluid == null || fluid == this.fluid.getFluid());
 	}
 
 	@Override

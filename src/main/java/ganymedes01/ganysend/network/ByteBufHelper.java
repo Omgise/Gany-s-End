@@ -2,6 +2,8 @@ package ganymedes01.ganysend.network;
 
 import cpw.mods.fml.common.network.ByteBufUtils;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -25,12 +27,16 @@ public class ByteBufHelper {
 	}
 
 	public static FluidStack readFluidStack(ByteBuf buffer) {
-		FluidStack fluid = null;
-
 		int fluidID = buffer.readInt();
-		if (fluidID > -1)
-			fluid = new FluidStack(FluidRegistry.getFluid(fluidID), buffer.readInt(), ByteBufUtils.readTag(buffer));
+		if (fluidID <= -1)
+			return null;
 
-		return fluid;
+		// Always consume the payload: an old save can reference a fluid whose mod is no longer installed,
+		// and FluidRegistry#getFluid then returns null. Building a FluidStack around it would NPE later in
+		// the renderer (fluid.getFluid().getStillIcon()) and in the neighbour fill loop.
+		int amount = buffer.readInt();
+		NBTTagCompound tag = ByteBufUtils.readTag(buffer);
+		Fluid fluid = FluidRegistry.getFluid(fluidID);
+		return fluid == null ? null : new FluidStack(fluid, amount, tag);
 	}
 }

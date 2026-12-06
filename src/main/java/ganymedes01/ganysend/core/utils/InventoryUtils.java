@@ -61,11 +61,14 @@ public class InventoryUtils {
 
 	public static int[] getSlotsFromSide(IInventory iinventory, int side) {
 		if (iinventory == null)
-			return null;
+			return new int[0];
 
-		if (iinventory instanceof ISidedInventory)
-			return ((ISidedInventory) iinventory).getAccessibleSlotsFromSide(side);
-		else {
+		if (iinventory instanceof ISidedInventory) {
+			// Several modded inventories return null for a face they do not expose; the callers iterate
+			// the result directly, so null used to be an NPE inside the hopper tick.
+			int[] slots = ((ISidedInventory) iinventory).getAccessibleSlotsFromSide(side);
+			return slots == null ? new int[0] : slots;
+		} else {
 			int[] slots = new int[iinventory.getSizeInventory()];
 			for (int i = 0; i < slots.length; i++)
 				slots[i] = i;
@@ -95,6 +98,8 @@ public class InventoryUtils {
 	 */
 	public static ItemStack extractFromInventory(IInventory iinventory, int side, int maxStackSize) {
 		IInventory invt = getInventory(iinventory);
+		if (invt == null)
+			return null;
 		return extractFromSlots(invt, side, maxStackSize, getSlotsFromSide(invt, side));
 	}
 
@@ -143,6 +148,8 @@ public class InventoryUtils {
 			return false;
 
 		IInventory invt = getInventory(iinventory);
+		if (invt == null)
+			return false;
 		return addToSlots(invt, stack, side, getSlotsFromSide(invt, side));
 	}
 
@@ -274,9 +281,11 @@ public class InventoryUtils {
 	}
 
 	public static boolean inventoryContains(IInventory iinventory, ItemStack stack, boolean ignoreSize, int... slots) {
-		if (stack == null)
+		if (stack == null || iinventory == null)
 			return false;
 		iinventory = getInventory(iinventory);
+		if (iinventory == null)
+			return false;
 
 		int totalSize = 0;
 		for (int slot : slots) {

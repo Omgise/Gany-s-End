@@ -88,34 +88,42 @@ public class CommonProxy implements IGuiHandler {
 	public void registerRenderers() {
 	}
 
+	/*
+	 * The containers and GUIs dereference the tile entity in their constructor
+	 * (ContainerFilteringHopper calls tile.isFilter(), the furnace sends GUI data every tick), so a null
+	 * tile entity has to be rejected here. It is not a theoretical case: the block checks the tile before
+	 * calling openGui(), but the tile can disappear in between (another player breaks the block, a world
+	 * edit replaces it, an old save has a block without its tile entity). FML falls back cleanly when the
+	 * handler returns null - passing null on would just NPE and kick the player.
+	 */
 	@Override
 	public Object getServerGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
-		TileEntity tile = world.getTileEntity(x, y, z);
+		TileEntity tile = world == null ? null : world.getTileEntity(x, y, z);
 		switch (ID) {
 			case GUIsID.BASIC_FILTERING_HOPPER:
-				return new ContainerFilteringHopper(player.inventory, (TileEntityFilteringHopper) tile);
+				return tile instanceof TileEntityFilteringHopper ? new ContainerFilteringHopper(player.inventory, (TileEntityFilteringHopper) tile) : null;
 			case GUIsID.ADVANCED_FILTERING_HOPPER:
-				return new ContainerAdvancedFilteringHopper(player.inventory, (TileEntityAdvancedFilteringHopper) tile);
+				return tile instanceof TileEntityAdvancedFilteringHopper ? new ContainerAdvancedFilteringHopper(player.inventory, (TileEntityAdvancedFilteringHopper) tile) : null;
 			case GUIsID.VOID_CRATE:
-				return new ContainerVoidCrate(player.inventory, (TileEntityVoidCrate) tile);
+				return tile instanceof TileEntityVoidCrate ? new ContainerVoidCrate(player.inventory, (TileEntityVoidCrate) tile) : null;
 			case GUIsID.ENDER_FURNACE:
-				return new ContainerEnderFurnace(player.inventory, (TileEntityEnderFurnace) tile);
+				return tile instanceof TileEntityEnderFurnace ? new ContainerEnderFurnace(player.inventory, (TileEntityEnderFurnace) tile) : null;
 		}
 		return null;
 	}
 
 	@Override
 	public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
-		TileEntity tile = world.getTileEntity(x, y, z);
+		TileEntity tile = world == null ? null : world.getTileEntity(x, y, z);
 		switch (ID) {
 			case GUIsID.BASIC_FILTERING_HOPPER:
-				return new GuiBasicFilteringHopper(player.inventory, (TileEntityFilteringHopper) tile);
+				return tile instanceof TileEntityFilteringHopper ? new GuiBasicFilteringHopper(player.inventory, (TileEntityFilteringHopper) tile) : null;
 			case GUIsID.ADVANCED_FILTERING_HOPPER:
-				return new GuiAdvancedFilteringHopper(player.inventory, (TileEntityAdvancedFilteringHopper) tile);
+				return tile instanceof TileEntityAdvancedFilteringHopper ? new GuiAdvancedFilteringHopper(player.inventory, (TileEntityAdvancedFilteringHopper) tile) : null;
 			case GUIsID.VOID_CRATE:
-				return new GuiVoidCrate(player.inventory, (TileEntityVoidCrate) tile);
+				return tile instanceof TileEntityVoidCrate ? new GuiVoidCrate(player.inventory, (TileEntityVoidCrate) tile) : null;
 			case GUIsID.ENDER_FURNACE:
-				return new GuiEnderFurnace(player.inventory, (TileEntityEnderFurnace) tile);
+				return tile instanceof TileEntityEnderFurnace ? new GuiEnderFurnace(player.inventory, (TileEntityEnderFurnace) tile) : null;
 		}
 		return null;
 	}

@@ -47,11 +47,10 @@ public class HandlerEvents {
 			} else if (block == ModBlocks.creativeSpeedyHopper)
 				event.toolTip.add(StatCollector.translateToLocal("string." + Reference.MOD_ID + ".creativeOnly"));
 		} else if (EntityDropEvent.isEndiumTool(event.itemStack)) {
-			NBTTagCompound nbt = event.itemStack.getTagCompound();
-			if (nbt != null && nbt.hasKey("Position") && nbt.hasKey("Dimension")) {
-				String pos = nbt.getIntArray("Position")[0] + ", " + nbt.getIntArray("Position")[1] + ", " + nbt.getIntArray("Position")[2];
-				event.toolTip.add(nbt.getInteger("Dimension") + " : " + pos);
-			} else
+			int[] pos = Utils.getTaggedPosition(event.itemStack.getTagCompound());
+			if (pos != null)
+				event.toolTip.add(event.itemStack.getTagCompound().getInteger("Dimension") + " : " + pos[0] + ", " + pos[1] + ", " + pos[2]);
+			else
 				event.toolTip.add(StatCollector.translateToLocal("string." + Reference.MOD_ID + ".nottagged"));
 		}
 	}
@@ -82,14 +81,14 @@ public class HandlerEvents {
 					if (EntityDropEvent.isEndiumTool(current))
 						if (current.hasTagCompound() && current.getTagCompound().getBoolean("Tagged")) {
 							NBTTagCompound data = current.getTagCompound();
-							int x = data.getIntArray("Position")[0];
-							int y = data.getIntArray("Position")[1];
-							int z = data.getIntArray("Position")[2];
+							int[] pos = Utils.getTaggedPosition(data);
+							if (pos == null)
+								return;
 							int dim = data.getInteger("Dimension");
 
 							if (event.world.provider.dimensionId != dim)
 								return;
-							IInventory tile = Utils.getTileEntity(event.world, x, y, z, IInventory.class);
+							IInventory tile = Utils.getTileEntity(event.world, pos[0], pos[1], pos[2], IInventory.class);
 							if (tile != null) {
 								event.dropChance = -1.0F;
 								for (ItemStack stack : event.drops)

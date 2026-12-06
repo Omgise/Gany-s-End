@@ -61,9 +61,12 @@ public class BlockShifter extends BlockContainer implements IConfigurable {
 			if (current.getTagCompound().getBoolean("Tagged")) {
 				TileEntityBlockShifter tile = Utils.getTileEntity(world, x, y, z, TileEntityBlockShifter.class);
 				if (tile != null) {
-					int telX = current.getTagCompound().getIntArray("Position")[0];
-					int telY = current.getTagCompound().getIntArray("Position")[1];
-					int telZ = current.getTagCompound().getIntArray("Position")[2];
+					int[] pos = Utils.getTaggedPosition(current.getTagCompound());
+					if (pos == null)
+						return false;
+					int telX = pos[0];
+					int telY = pos[1];
+					int telZ = pos[2];
 					int telDim = current.getTagCompound().getInteger("Dimension");
 
 					if (telX == x && telY == y && telZ == z)

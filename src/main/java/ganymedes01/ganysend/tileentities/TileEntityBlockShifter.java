@@ -45,12 +45,17 @@ public class TileEntityBlockShifter extends TileEntity {
 				if (teleported.getBlockHardness(worldObj, fromX, fromY, fromZ) > 0.0F) {
 					TileEntity fromTile = worldObj.getTileEntity(fromX, fromY, fromZ);
 					if (fromTile != null) {
+						NBTTagCompound data = new NBTTagCompound();
+						fromTile.writeToNBT(data);
+						// createAndLoadEntity returns null when the tile entity id is not registered (the
+						// block came from a mod that is no longer installed, or an old save). Moving the
+						// block then would drop the inventory silently and NPE on the null tile.
+						TileEntity toTile = TileEntity.createAndLoadEntity(data);
+						if (toTile == null)
+							return;
 						int meta = worldObj.getBlockMetadata(fromX, fromY, fromZ);
 						worldObj.setBlock(toX, toY, toZ, teleported);
 						worldObj.setBlockMetadataWithNotify(toX, toY, toZ, meta, 3);
-						NBTTagCompound data = new NBTTagCompound();
-						fromTile.writeToNBT(data);
-						TileEntity toTile = TileEntity.createAndLoadEntity(data);
 						toTile.xCoord = toX;
 						toTile.yCoord = toY;
 						toTile.zCoord = toZ;

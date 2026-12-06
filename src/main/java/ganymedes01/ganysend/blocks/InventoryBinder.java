@@ -37,7 +37,10 @@ public class InventoryBinder extends BlockContainer implements IConfigurable {
 	public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase player, ItemStack stack) {
 		if (player != null && player instanceof EntityPlayer) {
 			TileEntityInventoryBinder tile = Utils.getTileEntity(world, x, y, z, TileEntityInventoryBinder.class);
-			tile.setPlayerProfile(((EntityPlayer) player).getGameProfile());
+			// The tile entity is normally there, but a placement that failed (or a world edit that
+			// fired this hook without creating one) would otherwise NPE in setPlayerProfile.
+			if (tile != null)
+				tile.setPlayerProfile(((EntityPlayer) player).getGameProfile());
 		}
 	}
 

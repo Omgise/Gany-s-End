@@ -25,7 +25,9 @@ public class VersionCheckTickHandler {
 			if (event.type == Type.CLIENT && event.phase == Phase.END)
 				if (FMLClientHandler.instance().getClient().currentScreen == null)
 					if (VersionHelper.getResult() != VersionHelper.UNINITIALIZED) {
-						if (VersionHelper.getResult() == VersionHelper.OUTDATED)
+						// At the main menu there is no player yet; the old code NPE'd here as soon as the
+						// version check actually returned OUTDATED.
+						if (VersionHelper.getResult() == VersionHelper.OUTDATED && Minecraft.getMinecraft().thePlayer != null)
 							Minecraft.getMinecraft().thePlayer.addChatMessage(VersionHelper.getResultMessageForClient());
 						sent = true;
 					}

@@ -1,0 +1,24 @@
+/*
+ * Dependencies of the GTNH port.
+ *
+ * The upstream repository declared none at all — its ForgeGradle 1.2 build only worked in the
+ * author's IDE — so every integration is listed here as compileOnly. The integration classes are
+ * only class-loaded at runtime when the matching mod is installed (ModIntegrator scans the
+ * integration package and each Integration#shouldIntegrate checks Loader.isModLoaded), and the
+ * ones that only talk to other mods through IMC (EE3 / Forestry / ThermalExpansion) need no jar.
+ *
+ * Versions follow the GTNH pack rather than the 2014 originals:
+ *  - CodeChickenCore 1.5.2 / NotEnoughItems 2.9.28-GTNH for the NEI tab (GuiDraw comes with CCL,
+ *    which CodeChickenCore ships)
+ *  - Thaumcraft 4.2.3.5 (the GTNH maven artifact, same as the GanysSurface/GanysNether ports)
+ *  - TinkersConstruct 1.15.2-GTNH for the smeltery / tool-material integration
+ */
+dependencies {
+    compileOnly("com.github.GTNewHorizons:CodeChickenCore:1.5.2:dev") { transitive = false }
+    compileOnly("com.github.GTNewHorizons:NotEnoughItems:2.9.28-GTNH:dev") { transitive = false }
+    compileOnly("thaumcraft:Thaumcraft:1.7.10-4.2.3.5:dev") { transitive = false }
+    compileOnly("com.github.GTNewHorizons:TinkersConstruct:1.15.2-GTNH:dev") { transitive = false }
+
+    // Handy in the dev client for checking the remaining recipes, not a published dependency.
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.9.28-GTNH:dev")
+}

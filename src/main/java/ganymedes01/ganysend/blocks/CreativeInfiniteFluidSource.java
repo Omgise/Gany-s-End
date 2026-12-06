@@ -45,7 +45,8 @@ public class CreativeInfiniteFluidSource extends InfiniteWaterSource {
 			return;
 
 		if (FluidContainerRegistry.isEmptyContainer(stack)) {
-			ItemStack filled = FluidContainerRegistry.fillFluidContainer(tile.getFluid(), stack);
+			FluidStack fluid = tile.getFluid();
+			ItemStack filled = fluid == null ? null : FluidContainerRegistry.fillFluidContainer(fluid, stack);
 			if (filled != null) {
 				InventoryUtils.addToPlayerInventory(player, filled, x, y, z);
 				stack.stackSize--;

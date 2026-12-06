@@ -213,7 +213,13 @@ public class TileEntityFilteringHopper extends TileEntity implements IInventory 
 	}
 
 	public int getSideToInsert() {
-		return ForgeDirection.VALID_DIRECTIONS[getBlockMetadata()].ordinal();
+		// Metadata is also written by world edits and commands; values above 5 used to be an AIOOBE
+		// because the old code indexed ForgeDirection.VALID_DIRECTIONS with the raw metadata.
+		int meta = getBlockMetadata();
+		ForgeDirection dir = meta >= 0 && meta < ForgeDirection.VALID_DIRECTIONS.length ? ForgeDirection.VALID_DIRECTIONS[meta] : ForgeDirection.DOWN;
+		if (dir == ForgeDirection.UNKNOWN)
+			dir = ForgeDirection.DOWN;
+		return dir.ordinal();
 	}
 
 	@Override
@@ -225,6 +231,8 @@ public class TileEntityFilteringHopper extends TileEntity implements IInventory 
 	public ItemStack getStackInSlot(int slot) {
 		if (slot == FILER_SLOT)
 			return filter;
+		if (slot < 0 || slot >= inventory.length)
+			return null;
 		return inventory[slot];
 	}
 
@@ -245,6 +253,9 @@ public class TileEntityFilteringHopper extends TileEntity implements IInventory 
 				}
 			} else
 				return null;
+
+		if (slot < 0 || slot >= inventory.length)
+			return null;
 
 		if (inventory[slot] != null) {
 			ItemStack stack;
@@ -269,6 +280,8 @@ public class TileEntityFilteringHopper extends TileEntity implements IInventory 
 	public ItemStack getStackInSlotOnClosing(int slot) {
 		if (slot == FILER_SLOT)
 			return filter;
+		if (slot < 0 || slot >= inventory.length)
+			return null;
 		if (inventory[slot] != null) {
 			ItemStack itemstack = inventory[slot];
 			inventory[slot] = null;
@@ -285,6 +298,9 @@ public class TileEntityFilteringHopper extends TileEntity implements IInventory 
 				stack.stackSize = getInventoryStackLimit();
 			return;
 		}
+
+		if (slot < 0 || slot >= inventory.length)
+			return;
 
 		inventory[slot] = stack;
 		if (stack != null && stack.stackSize > getInventoryStackLimit())

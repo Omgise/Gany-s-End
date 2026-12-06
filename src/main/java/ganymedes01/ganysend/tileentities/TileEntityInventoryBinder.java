@@ -4,6 +4,8 @@ import com.google.common.collect.Iterables;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 
+import ganymedes01.ganysend.core.utils.Utils;
+import ganymedes01.ganysend.lib.Strings;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
@@ -31,7 +33,11 @@ public class TileEntityInventoryBinder extends TileEntity implements IInventory 
 	@Override
 	public Packet getDescriptionPacket() {
 		NBTTagCompound nbt = new NBTTagCompound();
-		NBTUtil.func_152460_a(nbt, profile);
+		// A binder placed by a world edit (or an old save) has no profile yet. NBTUtil#func_152460_a
+		// dereferences it, and this packet is built for every chunk sent to a client, so the NPE used to
+		// hit the server thread during chunk load, not just when the block was used.
+		if (profile != null)
+			NBTUtil.func_152460_a(nbt, profile);
 		return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, nbt);
 	}
 
@@ -92,7 +98,9 @@ public class TileEntityInventoryBinder extends TileEntity implements IInventory 
 	@Override
 	public String getInventoryName() {
 		IInventory inventory = getPlayerInventory();
-		return inventory != null ? inventory.getInventoryName() : null;
+		// The owner can log off while the anchored chest GUI is open; a null name reaches
+		// fontRenderer.getStringWidth(null) and NPEs the GUI. Fall back to the block's own name.
+		return inventory != null ? inventory.getInventoryName() : "tile." + Utils.getUnlocalisedName(Strings.INVENTORY_BINDER_NAME) + ".name";
 	}
 
 	@Override
@@ -158,11 +166,16 @@ public class TileEntityInventoryBinder extends TileEntity implements IInventory 
 	protected void updateProfile() {
 		if (profile != null && !StringUtils.isNullOrEmpty(profile.getName()))
 			if (!profile.isComplete() || !profile.getProperties().containsKey("textures")) {
-				GameProfile gameprofile = MinecraftServer.getServer().func_152358_ax().func_152655_a(profile.getName());
+				MinecraftServer server = MinecraftServer.getServer();
+				// readFromNBT also runs on a client connected to a remote server, where getServer() is null
+				// and the old code NPE'd while loading the chunk.
+				if (server == null)
+					return;
+				GameProfile gameprofile = server.func_152358_ax().func_152655_a(profile.getName());
 				if (gameprofile != null) {
 					Property property = (Property) Iterables.getFirst(gameprofile.getProperties().get("textures"), (Object) null);
 					if (property == null)
-						gameprofile = MinecraftServer.getServer().func_147130_as().fillProfileProperties(gameprofile, true);
+						gameprofile = server.func_147130_as().fillProfileProperties(gameprofile, true);
 					profile = gameprofile;
 				}
 			}

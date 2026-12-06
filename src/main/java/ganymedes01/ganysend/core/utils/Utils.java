@@ -10,6 +10,7 @@ import com.mojang.authlib.GameProfile;
 import ganymedes01.ganysend.lib.Reference;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.IBlockAccess;
@@ -79,13 +80,29 @@ public class Utils {
 
 	@SuppressWarnings("unchecked")
 	public static <T> T getTileEntity(IBlockAccess world, int x, int y, int z, Class<T> cls) {
-		TileEntity tile = world.getTileEntity(x, y, z);
+		// world is null while a client packet arrives before the world exists (disconnect race).
+		TileEntity tile = world == null ? null : world.getTileEntity(x, y, z);
 		if (!cls.isInstance(tile))
 			return null;
 		return (T) tile;
 	}
 
+	/**
+	 * Reads the {Position:[x,y,z], Dimension:d} tag written by the Ender Tag and the bound Endium tools.
+	 * Hand-edited or partially written NBT can carry a missing or short array; every caller used to index
+	 * the array directly, which is an AIOOBE as soon as a player forges such a tag (NEI, commands, crafting
+	 * tools) or an old item loses part of its data. Returns null when the tag is unusable.
+	 */
+	public static int[] getTaggedPosition(NBTTagCompound nbt) {
+		if (nbt == null || !nbt.hasKey("Position") || !nbt.hasKey("Dimension"))
+			return null;
+		int[] pos = nbt.getIntArray("Position");
+		return pos != null && pos.length >= 3 ? pos : null;
+	}
+
 	public static boolean isStackOre(ItemStack stack, String oreName) {
+		if (stack == null)
+			return false;
 		int ore = OreDictionary.getOreID(oreName);
 		for (int id : OreDictionary.getOreIDs(stack))
 			if (id == ore)

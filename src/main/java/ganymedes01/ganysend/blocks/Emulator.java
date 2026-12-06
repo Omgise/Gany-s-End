@@ -57,6 +57,9 @@ public class Emulator extends Block implements IConfigurable {
 	public IIcon getIcon(IBlockAccess world, int x, int y, int z, int side) {
 		try {
 			int meta = world.getBlockMetadata(x, y, z);
+			// Metadata written by world edits can exceed the Facing offset tables (AIOOBE).
+			if (meta < 0 || meta >= Facing.offsetsXForSide.length)
+				meta = 0;
 			x += Facing.offsetsXForSide[meta];
 			y += Facing.offsetsYForSide[meta];
 			z += Facing.offsetsZForSide[meta];
@@ -78,6 +81,8 @@ public class Emulator extends Block implements IConfigurable {
 	public int colorMultiplier(IBlockAccess world, int x, int y, int z) {
 		try {
 			int meta = world.getBlockMetadata(x, y, z);
+			if (meta < 0 || meta >= Facing.offsetsXForSide.length)
+				meta = 0;
 			x += Facing.offsetsXForSide[meta];
 			y += Facing.offsetsYForSide[meta];
 			z += Facing.offsetsZForSide[meta];

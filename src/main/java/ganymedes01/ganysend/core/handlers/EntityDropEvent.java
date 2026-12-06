@@ -65,13 +65,13 @@ public class EntityDropEvent {
 			if (weapon.stackTagCompound != null)
 				if (weapon.getTagCompound().getBoolean("Tagged")) {
 					NBTTagCompound data = weapon.getTagCompound();
-					int x = data.getIntArray("Position")[0];
-					int y = data.getIntArray("Position")[1];
-					int z = data.getIntArray("Position")[2];
+					int[] pos = Utils.getTaggedPosition(data);
+					if (pos == null)
+						return;
 					int dim = data.getInteger("Dimension");
 
 					if (event.entityLiving.worldObj.provider.dimensionId == dim) {
-						IInventory tile = Utils.getTileEntity(event.entityLiving.worldObj, x, y, z, IInventory.class);
+						IInventory tile = Utils.getTileEntity(event.entityLiving.worldObj, pos[0], pos[1], pos[2], IInventory.class);
 						if (tile != null) {
 							List<EntityItem> deads = new LinkedList<EntityItem>();
 							for (EntityItem entityitem : event.drops) {
@@ -113,10 +113,10 @@ public class EntityDropEvent {
 	}
 
 	public static boolean isEndiumTool(ItemStack stack) {
-		return isTinkersEndiumTool(stack) || stack.getItem() instanceof IEndiumTool;
+		return stack != null && (isTinkersEndiumTool(stack) || stack.getItem() instanceof IEndiumTool);
 	}
 
 	public static boolean isTinkersEndiumTool(ItemStack stack) {
-		return stack.hasTagCompound() && stack.getTagCompound().getBoolean("EndiumTool");
+		return stack != null && stack.hasTagCompound() && stack.getTagCompound().getBoolean("EndiumTool");
 	}
 }

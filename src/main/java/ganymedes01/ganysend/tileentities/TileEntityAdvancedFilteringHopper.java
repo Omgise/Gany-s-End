@@ -49,37 +49,44 @@ public class TileEntityAdvancedFilteringHopper extends TileEntityFilteringHopper
 
 	@Override
 	public ItemStack getStackInSlot(int slot) {
-		if (slot >= FILER_SLOT)
-			return filter[slot - FILER_SLOT];
-		return inventory[slot];
+		if (slot >= FILER_SLOT) {
+			int index = slot - FILER_SLOT;
+			return index < filter.length ? filter[index] : null;
+		}
+		return slot >= 0 && slot < inventory.length ? inventory[slot] : null;
 	}
 
 	@Override
 	public ItemStack decrStackSize(int slot, int size) {
-		if (slot >= FILER_SLOT)
-			if (filter[slot - FILER_SLOT] != null) {
+		if (slot >= FILER_SLOT) {
+			int index = slot - FILER_SLOT;
+			if (index >= filter.length)
+				return null;
+			if (filter[index] != null) {
 				ItemStack stack;
-				if (filter[slot - FILER_SLOT].stackSize <= size) {
-					stack = filter[slot - FILER_SLOT];
-					filter[slot - FILER_SLOT] = null;
+				if (filter[index].stackSize <= size) {
+					stack = filter[index];
+					filter[index] = null;
 					return stack;
 				} else {
-					stack = filter[slot - FILER_SLOT].splitStack(size);
-					if (filter[slot - FILER_SLOT].stackSize == 0)
-						filter[slot - FILER_SLOT] = null;
+					stack = filter[index].splitStack(size);
+					if (filter[index].stackSize == 0)
+						filter[index] = null;
 					return stack;
 				}
 			} else
 				return null;
-		else
-			return super.decrStackSize(slot, size);
+		}
+		return super.decrStackSize(slot, size);
 	}
 
 	@Override
 	public ItemStack getStackInSlotOnClosing(int slot) {
-		if (slot >= FILER_SLOT)
-			return filter[slot - FILER_SLOT];
-		if (inventory[slot] != null) {
+		if (slot >= FILER_SLOT) {
+			int index = slot - FILER_SLOT;
+			return index < filter.length ? filter[index] : null;
+		}
+		if (slot >= 0 && slot < inventory.length && inventory[slot] != null) {
 			ItemStack itemstack = inventory[slot];
 			inventory[slot] = null;
 			return itemstack;
@@ -90,11 +97,18 @@ public class TileEntityAdvancedFilteringHopper extends TileEntityFilteringHopper
 	@Override
 	public void setInventorySlotContents(int slot, ItemStack stack) {
 		if (slot >= FILER_SLOT) {
-			filter[slot - FILER_SLOT] = stack;
+			int index = slot - FILER_SLOT;
+			if (index >= filter.length)
+				return;
+			filter[index] = stack;
 			if (stack != null && stack.stackSize > getInventoryStackLimit())
 				stack.stackSize = getInventoryStackLimit();
 			return;
 		}
+
+		if (slot < 0 || slot >= inventory.length)
+			return;
+
 		inventory[slot] = stack;
 
 		if (stack != null && stack.stackSize > getInventoryStackLimit())

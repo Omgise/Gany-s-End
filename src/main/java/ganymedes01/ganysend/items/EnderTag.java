@@ -58,8 +58,9 @@ public class EnderTag extends Item implements IConfigurable {
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean bool) {
 		if (stack.stackTagCompound == null)
 			stack.setTagCompound(new NBTTagCompound());
-		if (stack.stackTagCompound.hasKey("Position") && stack.stackTagCompound.hasKey("Dimension"))
-			list.add(Integer.toString(stack.stackTagCompound.getInteger("Dimension")) + " : " + Integer.toString(stack.stackTagCompound.getIntArray("Position")[0]) + ", " + Integer.toString(stack.stackTagCompound.getIntArray("Position")[1]) + ", " + Integer.toString(stack.stackTagCompound.getIntArray("Position")[2]));
+		int[] pos = Utils.getTaggedPosition(stack.stackTagCompound);
+		if (pos != null)
+			list.add(Integer.toString(stack.stackTagCompound.getInteger("Dimension")) + " : " + pos[0] + ", " + pos[1] + ", " + pos[2]);
 		else
 			list.add(StatCollector.translateToLocal("string." + Reference.MOD_ID + ".nottagged"));
 	}

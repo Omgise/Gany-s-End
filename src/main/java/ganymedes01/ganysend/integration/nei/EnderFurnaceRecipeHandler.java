@@ -149,7 +149,9 @@ public class EnderFurnaceRecipeHandler extends TemplateRecipeHandler {
 
 		@Override
 		public PositionedStack getOtherStack() {
-			return fuels.get(cycleticks / 48 % fuels.size());
+			// fuels is empty when the ender furnace has no fuel entries any more (all removed in the XML
+			// file); modulo zero used to throw inside the NEI render loop.
+			return fuels.isEmpty() ? null : fuels.get(cycleticks / 48 % fuels.size());
 		}
 	}
 }

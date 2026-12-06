@@ -179,7 +179,8 @@ public class BasicFilteringHopper extends BlockHopper implements IConfigurable {
 
 	@Override
 	public int getComparatorInputOverride(World world, int x, int y, int z, int side) {
-		return Container.calcRedstoneFromInventory(Utils.getTileEntity(world, x, y, z, IInventory.class));
+		IInventory inventory = Utils.getTileEntity(world, x, y, z, IInventory.class);
+		return inventory == null ? 0 : Container.calcRedstoneFromInventory(inventory);
 	}
 
 	@Override

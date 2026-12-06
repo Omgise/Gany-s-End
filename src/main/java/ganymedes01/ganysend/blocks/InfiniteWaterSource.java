@@ -22,6 +22,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidContainerRegistry;
+import net.minecraftforge.fluids.FluidStack;
 
 /**
  * Gany's End
@@ -83,7 +84,9 @@ public class InfiniteWaterSource extends BlockContainer implements IConfigurable
 
 		ItemStack stack = player.getCurrentEquippedItem();
 		if (FluidContainerRegistry.isEmptyContainer(stack)) {
-			ItemStack filled = FluidContainerRegistry.fillFluidContainer(tile.getFluid(), stack);
+			// A creative source can be emptied with an empty container, leaving the tank without a fluid.
+			FluidStack fluid = tile.getFluid();
+			ItemStack filled = fluid == null ? null : FluidContainerRegistry.fillFluidContainer(fluid, stack);
 			if (filled != null) {
 				InventoryUtils.addToPlayerInventory(player, filled, x, y, z);
 				stack.stackSize--;
