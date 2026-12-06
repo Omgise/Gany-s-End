@@ -128,6 +128,7 @@ world down:
 | NPE self-test before the `getDescriptionPacket` fix | The binder check failed with the NPE it was written for (this is what found the chunk-load crash); the second run passed 62/62 |
 | Client GUI smoke in a real 1.7.10 Forge client (temporary class, removed before commit) | **22/22 checks passed** — basic/advanced filtering hopper, ender furnace and void crate: the server opens the container through the real `onBlockActivated` → `openGui` path (classes and slot counts 42 / 46 / 42 / 101), the client builds the matching `Gui*` via `getClientGuiElement` and keeps it displayed for a frame, and both GUI handlers return null when the tile entity is missing |
 | GTNH pack (244 mods) load test | run with the 1.12.0 build: `ganysend@1.12.0` on both sides, all 29 blocks registered, no mod errors; in-pack world creation and `/give` of the mod's items work. 1.13.0 only changes the version constant, nothing else in the jar |
+| 1.13.0 acceptance run (`mc1710_accept`, run `ganysend-1.13.0-green`, summary kept) | **15/15 steps green**: launch → Singleplayer → Create New World (cheats on, creative) → in world; the client joins with `ganysend@1.13.0` and `/give Offline ganysend:voidCrate` logs `Given [Void Crate] * 1 to Offline` |
 
 ## Notes
 
