@@ -126,6 +126,8 @@ world down:
 | `gradlew runServer` (fresh world) | `Done (3.534s)!`, `Forge Mod Loader has successfully loaded 6 mods` (ganysend + NEI + CodeChickenCore on the dev classpath), no mod errors, clean shutdown |
 | Functional-block NPE self-test (temporary class, removed before commit) | `runServer` + `-Dganysend.selftest=true`: **62/62 checks passed** — comparator/GUI with the tile entity gone, invalid hopper metadata, slot 99 on both hopper inventories, furnace `markDirty` without a world and `isItemValidForSlot(9, null)`, water source drain on an empty tank and with an unknown fluid id, binder description packet with a null profile, binder placement without a tile, shifter teleport, forged `Position` tags, IMC recipes with null inputs |
 | NPE self-test before the `getDescriptionPacket` fix | The binder check failed with the NPE it was written for (this is what found the chunk-load crash); the second run passed 62/62 |
+| Client GUI smoke in a real 1.7.10 Forge client (temporary class, removed before commit) | **22/22 checks passed** — basic/advanced filtering hopper, ender furnace and void crate: the server opens the container through the real `onBlockActivated` → `openGui` path (classes and slot counts 42 / 46 / 42 / 101), the client builds the matching `Gui*` via `getClientGuiElement` and keeps it displayed for a frame, and both GUI handlers return null when the tile entity is missing |
+| GTNH pack (244 mods) load test | `ganysend@1.12.0` on both sides, all 29 blocks registered, no mod errors; in-pack world creation and `/give` of the mod's items work |
 
 ## Notes
 
