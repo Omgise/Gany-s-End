@@ -1,7 +1,7 @@
 # Gany's End — GTNH port
 
 Unofficial port of [Gany's End](https://github.com/buttilda/Gany-s-End) 1.11.3 (Minecraft 1.7.10)
-to the GTNH build environment. The fork's own version line is **1.12.0** (upstream stayed on
+to the GTNH build environment. The fork's own version line is **1.13.0** (upstream stayed on
 1.11.3); the jar and `mcmod.info` carry the fork version.
 
 This branch (`mc1.7`) is a personal-use fork. It is not affiliated with the GTNH team and is not
@@ -26,9 +26,9 @@ Artifacts land in `build/libs/`:
 
 | File | Purpose |
 |---|---|
-| `ganysend-1.12.0.jar` | release build (SRG names), drop this into `mods/` |
-| `ganysend-1.12.0-dev.jar` | development build (MCP names), for `runClient` |
-| `ganysend-1.12.0-sources.jar` | sources |
+| `ganysend-1.13.0.jar` | release build (SRG names), drop this into `mods/` |
+| `ganysend-1.13.0-dev.jar` | development build (MCP names), for `runClient` |
+| `ganysend-1.13.0-sources.jar` | sources |
 
 Optional integrations are compiled against GTNH Maven artifacts and are only class-loaded at
 runtime when the matching mod is installed (`ModIntegrator` scans the `integration` package and
@@ -122,12 +122,12 @@ world down:
 
 | Item | Result |
 |---|---|
-| `gradlew build` | BUILD SUCCESSFUL — `build/libs/ganysend-1.12.0.jar` (+ `-dev` / `-sources`) |
+| `gradlew build` | BUILD SUCCESSFUL — `build/libs/ganysend-1.13.0.jar` (+ `-dev` / `-sources`) |
 | `gradlew runServer` (fresh world) | `Done (3.534s)!`, `Forge Mod Loader has successfully loaded 6 mods` (ganysend + NEI + CodeChickenCore on the dev classpath), no mod errors, clean shutdown |
 | Functional-block NPE self-test (temporary class, removed before commit) | `runServer` + `-Dganysend.selftest=true`: **62/62 checks passed** — comparator/GUI with the tile entity gone, invalid hopper metadata, slot 99 on both hopper inventories, furnace `markDirty` without a world and `isItemValidForSlot(9, null)`, water source drain on an empty tank and with an unknown fluid id, binder description packet with a null profile, binder placement without a tile, shifter teleport, forged `Position` tags, IMC recipes with null inputs |
 | NPE self-test before the `getDescriptionPacket` fix | The binder check failed with the NPE it was written for (this is what found the chunk-load crash); the second run passed 62/62 |
 | Client GUI smoke in a real 1.7.10 Forge client (temporary class, removed before commit) | **22/22 checks passed** — basic/advanced filtering hopper, ender furnace and void crate: the server opens the container through the real `onBlockActivated` → `openGui` path (classes and slot counts 42 / 46 / 42 / 101), the client builds the matching `Gui*` via `getClientGuiElement` and keeps it displayed for a frame, and both GUI handlers return null when the tile entity is missing |
-| GTNH pack (244 mods) load test | `ganysend@1.12.0` on both sides, all 29 blocks registered, no mod errors; in-pack world creation and `/give` of the mod's items work |
+| GTNH pack (244 mods) load test | run with the 1.12.0 build: `ganysend@1.12.0` on both sides, all 29 blocks registered, no mod errors; in-pack world creation and `/give` of the mod's items work. 1.13.0 only changes the version constant, nothing else in the jar |
 
 ## Notes
 
