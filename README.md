@@ -4,7 +4,7 @@ Unofficial port of [Gany's End](https://github.com/buttilda/Gany-s-End) 1.11.3 (
 to the GTNH build environment. The fork's own version line is **1.12.0** (upstream stayed on
 1.11.3); the jar and `mcmod.info` carry the fork version.
 
-This branch (`gtnh`) is a personal-use fork. It is not affiliated with the GTNH team and is not
+This branch (`mc1.7`) is a personal-use fork. It is not affiliated with the GTNH team and is not
 published to CurseForge/Modrinth.
 
 ## Build environment
